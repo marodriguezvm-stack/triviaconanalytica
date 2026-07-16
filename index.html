@@ -283,15 +283,8 @@
 
         // Guardado de datos intermedio
         let tempFormData = {};
-
-        // Función 1: Se ejecuta al presionar EMPEZAR en la Intro
-       	function startApp() {
-			// 1. Verificación de participación previa
-			if (localStorage.getItem('yaJugoTrivia') === 'true') {
-				alert("Ya has participado en esta trivia desde este dispositivo. ¡Mucha suerte en el sorteo!");
-				return; // Detiene la ejecución aquí
-			}
-
+		// Función 1: Se ejecuta al presionar EMPEZAR en la Intro
+		function startApp() {
 			const music = document.getElementById('bg-music');
 			if (music) {
 				music.play().catch(e => console.log("Se requiere interacción para reproducir música:", e));
@@ -300,6 +293,7 @@
 			document.getElementById('screen-intro').classList.add('hidden');
 			document.getElementById('screen-welcome').classList.remove('hidden');
 		}
+		
 		// Función 2: Se ejecuta al presionar "JUGAR AHORA" desde las Instrucciones
         function startGame() {
             // Ocultamos el título general para dar paso a la barra de niveles y de progreso
@@ -469,9 +463,26 @@
 		async function submitForm(event) {
 			event.preventDefault();
 
-			const submitBtn = document.getElementById('btn-form-submit');
 			const cedulaIngresada = document.getElementById('input-id').value.trim();
+			
+			// --- NUEVO BLOQUE DE VALIDACIÓN ---
+			// Obtenemos la lista de cédulas que ya jugaron
+			const cedulasParticipantes = JSON.parse(localStorage.getItem('cedulasParticipantes') || '[]');
+			
+			// Si la cédula ya está en la lista, mostramos alerta y volvemos al inicio
+			if (cedulasParticipantes.includes(cedulaIngresada)) {
+				alert("⚠️ Esta cédula ya ha participado. ¡Gracias por tu interés!");
+				restartGame(); // <--- AGREGA ESTA LÍNEA AQUÍ
+				return; 
+			}
 
+			// Si es nueva, la guardamos en la lista del dispositivo
+			cedulasParticipantes.push(cedulaIngresada);
+			localStorage.setItem('cedulasParticipantes', JSON.stringify(cedulasParticipantes));
+			// ----------------------------------
+
+			const submitBtn = document.getElementById('btn-form-submit');
+			
 			// Bloquear botón durante el proceso
 			submitBtn.disabled = true;
 			submitBtn.innerText = "Cargando...";
